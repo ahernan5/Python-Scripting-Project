@@ -1,12 +1,12 @@
-import os
+import os 
 import json
 import shutil
-from subprocess import PIPE, run
-import sys
+from subprocess import PIPE, run 
+import sys 
 
 
 GAME_DIR_PATTERN = "game"
-GAME_CODE_EXTENSION = ".go"
+GAME_CODE_EXTENSION =".go"
 GAME_COMPILE_COMMAND = ["go", "build"]
 
 
@@ -25,7 +25,7 @@ def find_all_game_paths(source):
 
 
 def get_name_from_paths(paths, to_strip):
-    new_names = []
+    new_names =[]
     for path in paths:
         _, dir_name = os.path.split(path)
         new_dir_name = dir_name.replace(to_strip, "")
@@ -47,7 +47,7 @@ def copy_and_overwrite(source, dest):
 
 def make_json_metadata_file(path, game_dirs):
     data = {
-        "gameNames": game_dirs,
+        "gameNames" : game_dirs,
         "numberOfGames": len(game_dirs)
     }
 
@@ -76,7 +76,7 @@ def run_command(command, path):
     cwd = os.getcwd()
     os.chdir(path)
 
-    result = run(command, stdout=PIPE, stdin=PIPE, universal_newlines=True)
+    result = run(command, stdout=PIPE, stdin=PIPE, universal_newlines=True, shell=True)
     print("compile result", result)
 
     os.chdir(cwd)
@@ -88,7 +88,7 @@ def main(source, target):
 
     game_paths = find_all_game_paths(source_path)
     new_game_dirs = get_name_from_paths(game_paths, "_game")
-
+    
     create_dir(target_path)
 
     for src, dest in zip(game_paths, new_game_dirs):
@@ -98,12 +98,12 @@ def main(source, target):
 
     json_path = os.path.join(target_path, "metadata.json")
     make_json_metadata_file(json_path, new_game_dirs)
-
+    
 
 if __name__ == "__main__":
     args = sys.argv
     if len(args) != 3:
         raise Exception("You must pass a source and target directory - only.")
-
-    source, target = args[1:]
+    
+    source, target = sys.argv[1:]
     main(source, target)
